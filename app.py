@@ -57,7 +57,7 @@ for message in st.session_state.messages:
 # Accept user input
 if prompt := st.chat_input("Enter your medical question..."):
     # Display user question
-    with st.chat.message("user"):
+    with st.chat_message("user"):
         st.markdown(prompt)
         
     # Store user question
@@ -76,6 +76,28 @@ if prompt := st.chat_input("Enter your medical question..."):
             answer = response["answer"]
             
             st.markdown(answer)
+            
+            if answer != "I don't know.":
+                with st.expander("Show Sources"):
+                
+                    st.subheader("Sources")
+                
+                    unique_sources = set()
+                
+                    for chunk in response["retrieved_chunks"]:
+                    
+                        source = chunk.get("source", "Unknown")
+                        page = chunk.get("page")
+                        unique_sources.add((source, page))
+                    
+                    for source, page in sorted(unique_sources):
+                        
+                        if page is not None:
+                            st.write(f"Source: {source}, Page: {page + 1}")
+                            
+                        else:
+                            st.write(f"Source: {source}")
+            
             
     st.session_state.messages.append({
         "role": "assistant",

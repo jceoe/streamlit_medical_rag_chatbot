@@ -14,7 +14,9 @@ def retrieve_relevant_chunks(query: str, vectorstore, k=3):
             {
                 "content": doc.page_content,
                 "distance_score": distance_score,
-                "metadata": doc.metadata
+                "metadata": doc.metadata,
+                "source": doc.metadata.get("source", "Unknown"),
+                "page": doc.metadata.get("page")
             }
         )
         

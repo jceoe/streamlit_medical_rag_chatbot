@@ -14,20 +14,30 @@ def load_documents_to_vectorstore(documents_path: str):
     
     print(f"Loading documents from {documents_path}")
     
-    if documents_path.endswith(".txt"):
-        loader = TextLoader(documents_path)
-        
-    elif documents_path.endswith(".md"):
-        loader = UnstructuredMarkdownLoader(documents_path)
-        
-    elif documents_path.endswith(".pdf"):
-        loader = PyPDFLoader(documents_path)
-        
-    else:
-        raise ValueError(f"Unsupported file type: {documents_path}")
+    documents = []
     
+    documents_directory = Path(documents_path)
     
-    documents = loader.load()
+    for file_path in documents_directory.rglob("*"):
+        
+        if not file_path.is_file():
+            continue
+        
+        if file_path.suffix.lower() == ".txt":
+            loader = TextLoader(file_path)
+            
+        elif file_path.suffix.lower() == ".md":
+            loader = UnstructuredMarkdownLoader(file_path)
+            
+        elif file_path.suffix.lower() == ".pdf":
+            loader = PyPDFLoader(file_path)
+            
+        else:
+            raise ValueError(f"Unsupported file type: {file_path.suffix}")
+        
+        documents.extend(loader.load())
+
+    
     
     
     print(f"Loaded {len(documents)} documents")
@@ -79,6 +89,5 @@ if __name__ == "__main__":
     
     BASE_DIR = Path(__file__).resolve().parent
     DOCUMENTS_DIR = BASE_DIR / "documents"
-    file_path = DOCUMENTS_DIR / "OnTheBrainWinter09.pdf"  # Change this to the path of your document
     
-    vectorestore = load_documents_to_vectorstore(str(file_path))
+    vectorestore = load_documents_to_vectorstore(str(DOCUMENTS_DIR))
