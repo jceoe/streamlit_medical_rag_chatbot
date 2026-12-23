@@ -1,5 +1,6 @@
 import streamlit as st
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from langchain_chroma import Chroma
@@ -86,7 +87,7 @@ if prompt := st.chat_input("Enter your medical question..."):
                 
                     for chunk in response["retrieved_chunks"]:
                     
-                        source = chunk.get("source", "Unknown")
+                        source = Path(chunk.get("source", "Unknown")).name
                         page = chunk.get("page")
                         unique_sources.add((source, page))
                     
